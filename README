@@ -1,0 +1,56 @@
+GLINTFIELD
+
+A neon mine puzzle for desktop and phones. Every board, including the daily one,
+is checked by a solver before play, so it can always be finished by logic.
+
+
+PLAY
+
+Open index.html from any static web server. There is no build step.
+
+  Open a tile      Click, tap, or arrow keys and Space
+  Flag a mine      Right-click, hold, or F. The Flag button makes taps place flags.
+  Open around      Click or tap a number once its flags are placed
+  Zoom and move    Wheel or pinch, then drag. Keys: + - 0
+  Other keys       P pause, R restart, H hint, T flag mode, M sound
+
+
+MODES
+
+  Easy      9 x 9, 10 mines
+  Medium    16 x 16, 40 mines
+  Expert    30 x 16, 99 mines. The board turns upright on a phone held upright.
+  Daily     16 x 16. The local calendar date picks the board, so it is the same
+            for everyone on that date. 34 mines on Monday, rising to 50 on Sunday.
+
+Hints and second chances are allowed, but those wins do not set best times.
+
+
+FILES
+
+  js/rng.js       seeded random numbers and calendar keys
+  js/board.js     rules, ported from emoji-minesweeper
+  js/solver.js    deduction engine, no-guess generator, hints
+  js/modes.js     difficulties and the daily board
+  js/store.js     records, streaks and save codes
+  js/ads.js       ad breaks through the PlayDesk page
+  js/audio.js     synthesized sound and music
+  js/sprites.js   vector artwork
+  js/effects.js   particles, labels and shake
+  js/view.js      drawing, zoom, pan and orientation
+  js/input.js     mouse, touch and keyboard
+  js/main.js      game flow and menus
+
+
+CREDITS
+
+Built on emoji-minesweeper by Mu-An Chiou
+  github.com/muan/emoji-minesweeper
+  commit 2187e371e9a0f87cf54a207031760fc33b858a9a
+  Copyright (c) 2019 Mu-An Chiou, MIT License
+
+The rules in js/board.js are ported from its game.js. Its emoji images, icon,
+styles and the bundled twemoji script are not used. All artwork and sound here
+were made for this game.
+
+Glintfield is released under the MIT License. See LICENSE.

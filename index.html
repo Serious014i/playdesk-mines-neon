@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Glintfield</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0818" />
+    <meta name="description" content="A neon mine puzzle where every board can be solved by logic." />
+    <link rel="icon" href="./thumbnail.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./sandbox-shim.js"></script>
+  </head>
+  <body class="in-title">
+    <svg class="defs" aria-hidden="true" width="0" height="0">
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" /><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /><path class="off" d="M16 9.5l5 5M21 9.5l-5 5" /></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M7 21V4M7 4.5l11 4.5L7 13.5" /></symbol>
+      <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.9 1.2-.9 3h-5.2c0-1.8-.3-2.5-.9-3z" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.4v.2" /></symbol>
+      <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-mine" viewBox="0 0 24 24"><path class="solid" d="M12 2l2.2 5.2 5-2.3-2.3 5L22 12l-5.1 2.1 2.3 5-5-2.3L12 22l-2.2-5.2-5 2.3 2.3-5L2 12l5.1-2.1-2.3-5 5 2.3z" /></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="8" /><path d="M12 8v4.5l3 2" /></symbol>
+      <symbol id="i-ad" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path class="solid" d="M10 9v6l5-3z" /></symbol>
+    </svg>
+
+    <canvas id="board" aria-label="Mine field. Arrow keys move, Space opens, F flags."></canvas>
+
+    <div id="hud">
+      <div class="group keys">
+        <button type="button" class="round" id="btn-pause" data-do="pause" aria-label="Pause"><svg><use href="#i-pause"></use></svg></button>
+        <button type="button" class="round" id="btn-sound" data-do="sound" aria-label="Sound"><svg><use href="#i-sound"></use></svg></button>
+      </div>
+      <div class="group readout">
+        <div class="stat mines" title="Mines left"><svg><use href="#i-mine"></use></svg><b id="mines">10</b></div>
+        <div class="stat time" title="Time"><svg><use href="#i-clock"></use></svg><b id="clock">0:00</b></div>
+      </div>
+      <div class="group tools">
+        <button type="button" class="round zoom" id="btn-out" data-do="zoom-out" aria-label="Zoom out"><svg><use href="#i-out"></use></svg></button>
+        <button type="button" class="round zoom" id="btn-in" data-do="zoom-in" aria-label="Zoom in"><svg><use href="#i-in"></use></svg></button>
+        <button type="button" class="round" id="btn-hint" data-do="hint" aria-label="Hint"><svg><use href="#i-hint"></use></svg></button>
+        <button type="button" class="flag" id="btn-flag" data-do="flag" aria-pressed="false" aria-label="Flag mode"><svg><use href="#i-flag"></use></svg><span>Flag</span></button>
+        <button type="button" class="action main" id="btn-back" data-do="back" hidden>Results</button>
+      </div>
+      <div id="stage"></div>
+      <div class="track"><i id="progress"></i></div>
+    </div>
+
+    <div id="coach" role="status"></div>
+    <div id="live" aria-live="polite"></div>
+
+    <section class="panel" id="panel-title" aria-label="Glintfield">
+      <div class="title-card">
+        <h1 aria-label="Glintfield">
+          <svg class="logo" viewBox="-8 -10 590 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="574" y2="0">
+                <stop offset="0" stop-color="#5ad7ff" />
+                <stop offset="0.5" stop-color="#b58cff" />
+                <stop offset="1" stop-color="#ff5fae" />
+              </linearGradient>
+              <path
+                id="word"
+                d="M50 14C38-4 4 2 4 40C4 78 50 86 52 46H32M76 4V76H114M138 30V76M164 76V4L210 76V4M230 4H284M257 4V76M304 76V4H346M304 38H338M370 4V76M438 4H396V76H438M396 38H430M462 4V76H500M524 4H538C584 4 584 76 538 76H524Z"
+              />
+            </defs>
+            <use href="#word" class="tube"></use>
+            <use href="#word" class="core"></use>
+            <path class="glint" d="M138-6L142 8L156 12L142 16L138 30L134 16L120 12L134 8Z" />
+          </svg>
+        </h1>
+        <p class="tagline">Read the numbers. Flag the mines. Clear the field.</p>
+        <div class="picks">
+          <button type="button" class="pick daily" id="pick-daily" data-do="pick" data-mode="daily">
+            <strong>Daily</strong><span><i id="daily-line"></i><i class="long" id="daily-mines"></i></span><em id="daily-best"></em>
+          </button>
+          <button type="button" class="pick easy" id="pick-easy" data-do="pick" data-mode="easy">
+            <strong>Easy</strong><span>9 × 9 · 10<i class="long"> mines</i></span><em id="best-easy"></em>
+          </button>
+          <button type="button" class="pick medium" id="pick-medium" data-do="pick" data-mode="medium">
+            <strong>Medium</strong><span>16 × 16 · 40<i class="long"> mines</i></span><em id="best-medium"></em>
+          </button>
+          <button type="button" class="pick expert" id="pick-expert" data-do="pick" data-mode="expert">
+            <strong>Expert</strong><span>30 × 16 · 99<i class="long"> mines</i></span><em id="best-expert"></em>
+          </button>
+        </div>
+        <div class="corner">
+          <button type="button" class="round" id="btn-title-sound" data-do="sound" aria-label="Sound"><svg><use href="#i-sound"></use></svg></button>
+          <button type="button" class="round" data-do="stats" aria-label="Your records"><svg><use href="#i-stats"></use></svg></button>
+          <button type="button" class="round" data-do="info" aria-label="How to play and credits"><svg><use href="#i-info"></use></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel dim" id="panel-pause" role="dialog" aria-label="Paused">
+      <div class="card">
+        <header><h2>Paused</h2><p id="pause-mode"></p></header>
+        <button type="button" class="action main" data-do="resume" data-first>Resume</button>
+        <div class="row">
+          <button type="button" class="action" data-do="restart">Restart</button>
+          <button type="button" class="action" data-do="menu">Menu</button>
+        </div>
+        <div class="row">
+          <button type="button" class="action toggle" id="btn-pause-sound" data-do="sound">Sound <i id="pause-sound-state">On</i></button>
+          <button type="button" class="action toggle" id="btn-pause-music" data-do="music">Music <i id="pause-music-state">On</i></button>
+          <button type="button" class="action" data-do="info">How to play</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel dim" id="panel-result" role="dialog" aria-label="Results">
+      <div class="card">
+        <header><h2 id="result-title"></h2><p id="result-mode"></p></header>
+        <dl class="scores">
+          <div class="big"><dd id="result-main"></dd><dt id="result-main-label"></dt></div>
+          <div><dd id="result-second"></dd><dt id="result-second-label"></dt></div>
+          <div><dd id="result-third"></dd><dt id="result-third-label"></dt></div>
+        </dl>
+        <p class="note" id="result-note" hidden></p>
+        <button type="button" class="action reward" id="btn-revive" data-do="revive"><svg><use href="#i-ad"></use></svg>Second chance</button>
+        <div class="row">
+          <button type="button" class="action main" id="btn-again" data-do="again" data-first>Play again</button>
+          <button type="button" class="action" id="btn-look" data-do="look">View board</button>
+          <button type="button" class="action" data-do="menu">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel dim" id="panel-stats" role="dialog" aria-label="Your records">
+      <div class="card wide">
+        <header>
+          <h2>Your records</h2>
+          <button type="button" class="round close" data-do="close" data-first aria-label="Close"><svg><use href="#i-close"></use></svg></button>
+        </header>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th></th><th>Best</th><th>Wins</th><th>Win rate</th><th>Top streak</th></tr>
+            </thead>
+            <tbody>
+              <tr id="stats-easy"><th>Easy</th><td></td><td></td><td></td><td></td></tr>
+              <tr id="stats-medium"><th>Medium</th><td></td><td></td><td></td><td></td></tr>
+              <tr id="stats-expert"><th>Expert</th><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <div class="daily-stats">
+            <div><b id="stats-streak"></b><span>Daily streak</span></div>
+            <div><b id="stats-best-streak"></b><span>Longest</span></div>
+            <div class="week" id="stats-week" aria-label="Last seven days"></div>
+          </div>
+          <div id="transfer" hidden>
+            <p id="load-note"></p>
+            <label>Your code <input id="save-code" type="text" readonly spellcheck="false" /></label>
+            <label>Load a code <input id="load-code" type="text" spellcheck="false" autocomplete="off" /></label>
+            <button type="button" class="action" data-do="load-code">Load</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel dim" id="panel-info" role="dialog" aria-label="How to play">
+      <div class="card wide">
+        <header>
+          <h2>How to play</h2>
+          <button type="button" class="round close" data-do="close" data-first aria-label="Close"><svg><use href="#i-close"></use></svg></button>
+        </header>
+        <div class="scroll">
+          <p>Open every tile that isn't a mine. A number counts the mines in the eight tiles around it. Every board can be solved by logic, so you never have to guess.</p>
+          <table class="controls">
+            <thead><tr><th></th><th>Mouse</th><th>Touch</th><th>Keys</th></tr></thead>
+            <tbody>
+              <tr><th>Open</th><td>Click</td><td>Tap</td><td>Arrows, Space</td></tr>
+              <tr><th>Flag</th><td>Right-click</td><td>Hold, or Flag on</td><td>F</td></tr>
+              <tr><th>Open around a number</th><td>Click it</td><td>Tap it</td><td>Space</td></tr>
+              <tr><th>Zoom and move</th><td>Wheel, drag</td><td>Pinch, drag</td><td>+ − 0</td></tr>
+            </tbody>
+          </table>
+          <p>Opening around a number works once its flags are placed. A wrong flag can set off a mine.</p>
+          <p>The daily board is the same for everyone on a date. It is easiest on Monday and hardest on Sunday.</p>
+          <p class="credits">
+            <b>Credits.</b> Glintfield is built on emoji-minesweeper by Mu-An Chiou (github.com/muan/emoji-minesweeper), Copyright © 2019 Mu-An Chiou, used under the MIT License. Glintfield is also released under the MIT License. The full text is in the LICENSE file. All artwork and sound were made for this game.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel dim" id="panel-ad" role="dialog" aria-label="Ad break">
+      <div class="card small">
+        <h2 id="ad-title"></h2>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button type="button" class="action main" id="btn-ad-skip" data-do="skip-ad" hidden>Continue</button>
+      </div>
+    </section>
+
+    <script src="./js/rng.js"></script>
+    <script src="./js/board.js"></script>
+    <script src="./js/solver.js"></script>
+    <script src="./js/modes.js"></script>
+    <script src="./js/store.js"></script>
+    <script src="./js/ads.js"></script>
+    <script src="./js/audio.js"></script>
+    <script src="./js/sprites.js"></script>
+    <script src="./js/effects.js"></script>
+    <script src="./js/view.js"></script>
+    <script src="./js/input.js"></script>
+    <script src="./js/main.js"></script>
+  </body>
+</html>
